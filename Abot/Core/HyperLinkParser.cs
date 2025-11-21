@@ -1,4 +1,4 @@
-﻿using Abot.Poco;
+using Abot.Poco;
 using log4net;
 using System;
 using System.Collections.Generic;
@@ -57,9 +57,10 @@ namespace Abot.Core
 
         protected virtual List<Uri> GetUris(CrawledPage crawledPage, IEnumerable<string> hrefValues)
         {
-            List<Uri> uris = new List<Uri>();
-            if (hrefValues == null || hrefValues.Count() < 1)
-                return uris;
+            if (hrefValues == null)
+                return new List<Uri>();
+
+            HashSet<Uri> uniqueUris = new HashSet<Uri>();
 
             //Use the uri of the page that actually responded to the request instead of crawledPage.Uri (Issue 82).
             //Using HttpWebRequest.Address instead of HttpWebResonse.ResponseUri since this is the best practice and mentioned on http://msdn.microsoft.com/en-us/library/system.net.httpwebresponse.responseuri.aspx
@@ -76,16 +77,21 @@ namespace Abot.Core
                 catch { }
             }
 
-            string href = "";
             foreach (string hrefValue in hrefValues)
             {
                 try
                 {
-                    href = hrefValue.Split('#')[0];
+                    if (string.IsNullOrWhiteSpace(hrefValue))
+                        continue;
+
+                    string href = hrefValue;
+                    int fragmentIndex = href.IndexOf('#');
+                    if (fragmentIndex >= 0)
+                        href = href.Substring(0, fragmentIndex);
+
                     Uri newUri = new Uri(uriToUse, href);
 
-                    if (!uris.Contains(newUri))
-                        uris.Add(newUri);
+                    uniqueUris.Add(newUri);
                 }
                 catch (Exception e)
                 {
@@ -94,7 +100,7 @@ namespace Abot.Core
                 }
             }
 
-            return uris;
+            return uniqueUris.ToList();
         }
     }
 }

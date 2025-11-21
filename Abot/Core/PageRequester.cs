@@ -1,4 +1,4 @@
-﻿using Abot.Poco;
+using Abot.Poco;
 using log4net;
 using System;
 using System.IO;
@@ -89,10 +89,10 @@ namespace Abot.Core
                     crawledPage.HttpWebResponse = response;
                     CrawlDecision shouldDownloadContentDecision = shouldDownloadContent(crawledPage);
                     if (shouldDownloadContentDecision.Allow)
-                    {
-                        crawledPage.RawContent = GetRawHtml(response, uri);
-                        crawledPage.PageSizeInBytes = Encoding.UTF8.GetBytes(crawledPage.RawContent).Length;
-                    }
+                        {
+                            crawledPage.RawContent = GetRawHtml(response, uri);
+                            crawledPage.PageSizeInBytes = Encoding.UTF8.GetByteCount(crawledPage.RawContent);
+                        }
                     else
                     {
                         _logger.DebugFormat("Links on page [{0}] not crawled, [{1}]", crawledPage.Uri.AbsoluteUri, shouldDownloadContentDecision.Reason);
