@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Abot.Poco
 {
@@ -81,10 +83,41 @@ namespace Abot.Poco
         /// </summary>
         public bool IsExternalPageLinksCrawlingEnabled { get; set; }
 
+        string _downloadableContentTypes;
+        IReadOnlyList<string> _downloadableContentTypesList;
+
         /// <summary>
         /// A comma seperated string that has content types that should have their page content downloaded. For each page, the content type is checked to see if it contains any of the values defined here.
         /// </summary>
-        public string DownloadableContentTypes { get; set; } 
+        public string DownloadableContentTypes
+        {
+            get { return _downloadableContentTypes; }
+            set
+            {
+                _downloadableContentTypes = value ?? string.Empty;
+                _downloadableContentTypesList = null;
+            }
+        }
+
+        /// <summary>
+        /// Normalized, cached list of content types parsed from DownloadableContentTypes. Useful for avoiding repeated allocations.
+        /// </summary>
+        public IReadOnlyList<string> DownloadableContentTypesList
+        {
+            get
+            {
+                if (_downloadableContentTypesList == null)
+                {
+                    _downloadableContentTypesList = (_downloadableContentTypes ?? string.Empty)
+                        .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                        .Select(value => value.Trim().ToLowerInvariant())
+                        .Where(value => !string.IsNullOrWhiteSpace(value))
+                        .ToArray();
+                }
+
+                return _downloadableContentTypesList;
+            }
+        }
 
         /// <summary>
         /// Gets or sets the maximum number of concurrent connections allowed by a System.Net.ServicePoint. The system default is 2. This means that only 2 concurrent http connections can be open to the same host.

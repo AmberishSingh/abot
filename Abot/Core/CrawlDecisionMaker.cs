@@ -1,4 +1,4 @@
-﻿using Abot.Poco;
+using Abot.Poco;
 using System.Net;
 
 namespace Abot.Core
@@ -101,9 +101,9 @@ namespace Abot.Core
             
             string pageContentType = crawledPage.HttpWebResponse.ContentType.ToLower().Trim();
             bool isDownloadable = false;
-            foreach (string downloadableContentType in crawlContext.CrawlConfiguration.DownloadableContentTypes.Split(','))
+            foreach (string downloadableContentType in crawlContext.CrawlConfiguration.DownloadableContentTypesList)
             {
-                if (pageContentType.Contains(downloadableContentType.ToLower().Trim()))
+                if (pageContentType.Contains(downloadableContentType))
                 {
                     isDownloadable = true;
                     break;
